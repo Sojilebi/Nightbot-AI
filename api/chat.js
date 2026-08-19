@@ -1,6 +1,12 @@
 export default async function handler(req, res) {
   // ఎప్పుడూ plain text గా return చేయడానికి (Telugu సరిగ్గా కనపడాలంటే)
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  // బ్రౌజర్ నుండి direct గా (site/OBS browser source నుండి) call చేస్తే CORS బ్లాక్ కాకుండా
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
 
   const query = (req.query.q || '').toString().trim();
   const user = (req.query.user || 'Bro').toString().trim();
@@ -80,4 +86,3 @@ export default async function handler(req, res) {
       : 'ఏదో తేడా కొట్టింది బ్రో, మళ్ళీ ట్రై చెయ్యి!';
     return res.status(200).send(msg);
   }
-}
