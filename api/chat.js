@@ -26,7 +26,7 @@ export default async function handler(req, res) {
 
   // Groq నెమ్మది అయినా function వేలాడకుండా టైమ్‌అవుట్
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
+  const timeout = setTimeout(() => controller.abort(), 1000);
 
   try {
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
