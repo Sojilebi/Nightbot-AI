@@ -86,3 +86,4 @@ export default async function handler(req, res) {
       : 'ఏదో తేడా కొట్టింది బ్రో, మళ్ళీ ట్రై చెయ్యి!';
     return res.status(200).send(msg);
   }
+}
