@@ -1,39 +1,47 @@
 export default async function handler(req, res) {
-  const query = req.query.q || "Hi";
-  const user = req.query.user || "Viewer";
+  const query = req.query.q || '';
+  const user = req.query.user || 'Bro';
   const apiKey = process.env.GROQ_API_KEY;
 
   if (!apiKey) {
-    return res.status(200).send("API Key is missing in Vercel!");
+    return res.status(200).send('API Key Missing in Vercel!');
+  }
+
+  if (!query) {
+    return res.status(200).send('దయచేసి ఏదైనా ప్రశ్న అడగండి!');
   }
 
   try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
       headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: "llama3-8b-8192",
+        model: 'llama3-8b-8192',
         messages: [
           {
-            role: "system",
-            content: "You are a friendly YouTube live chat assistant for a Telugu streamer. Reply warmly in 1 short sentence using natural Tenglish (mix Telugu in Telugu script with common English words like bro, anna, macha). Keep replies strictly under 150 characters."
+            role: 'system',
+            content: 'You are a friendly YouTube live chat assistant for a Telugu streamer. Reply in Telugu (or simple mix of Telugu & English words like bro, anna). Keep replies strictly under 150 characters.'
           },
           {
-            role: "user",
-            content: `${user}: ${query}`
+            role: 'user',
+            content: `${user} asked: ${query}`
           }
         ],
-        max_tokens: 80
+        max_tokens: 100
       })
     });
 
     const data = await response.json();
-    const reply = data.choices?.[0]?.message?.content?.trim() || "హలో బ్రో!";
-    res.status(200).send(reply);
-  } catch (err) {
-    res.status(200).send("హాయ్ బ్రో, సర్వర్ బిజీగా ఉంది!");
+
+    if (data.choices && data.choices[0] && data.choices[0].message) {
+      return res.status(200).send(data.choices[0].message.content.trim());
+    } else {
+      return res.status(200).send(data.error?.message || 'Error fetching response');
+    }
+  } catch (error) {
+    return res.status(200).send(`Error: ${error.message}`);
   }
 }
